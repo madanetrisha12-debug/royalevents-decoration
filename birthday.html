@@ -465,7 +465,19 @@ async function loadFirebaseContent(){
 loadFirebaseContent();
 
 </script>
-<!-- FIREBASE -->
+lementById("firebasePhotos");
+
+    const videoContainer =
+        document.getElementById("firebaseVideos");
+
+    const loading =
+        document.getElementById("loading");
+
+
+    try{
+
+        const snapshot =
+            await getDocs(<!-- FIREBASE -->
 
 <script type="module">
 
@@ -511,19 +523,7 @@ const db = getFirestore(app);
 async function loadFirebaseContent(){
 
     const photoContainer =
-        document.getElementById("firebasePhotos");
-
-    const videoContainer =
-        document.getElementById("firebaseVideos");
-
-    const loading =
-        document.getElementById("loading");
-
-
-    try{
-
-        const snapshot =
-            await getDocs(
+        document.getE
                 collection(db, "decorations")
             );
 
@@ -1325,7 +1325,7 @@ async function loadFirebaseContent(){
 loadFirebaseContent();
 
 </script>
-    <!-- FIREBASE -->
+   <!-- FIREBASE - SINGLE COPY -->
 
 <script type="module">
 
@@ -1339,36 +1339,19 @@ import {
 }
 from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
-
 const firebaseConfig = {
-
-    apiKey:
-    "AIzaSyBQ3VaEXDkNC559MqQXTV8D_Ju5UtF_EvQ",
-
-    authDomain:
-    "the-royal-events-ebc7b.firebaseapp.com",
-
-    projectId:
-    "the-royal-events-ebc7b",
-
-    storageBucket:
-    "the-royal-events-ebc7b.firebasestorage.app",
-
-    messagingSenderId:
-    "495660292303",
-
-    appId:
-    "1:495660292303:web:b49e633791df627baa3fba"
-
+    apiKey: "AIzaSyBQ3VaEXDkNC559MqQXTV8D_Ju5UtF_EvQ",
+    authDomain: "the-royal-events-ebc7b.firebaseapp.com",
+    projectId: "the-royal-events-ebc7b",
+    storageBucket: "the-royal-events-ebc7b.firebasestorage.app",
+    messagingSenderId: "495660292303",
+    appId: "1:495660292303:web:b49e633791df627baa3fba"
 };
 
-
 const app = initializeApp(firebaseConfig);
-
 const db = getFirestore(app);
 
-
-async function loadFirebaseContent(){
+async function loadFirebaseContent() {
 
     const photoContainer =
         document.getElementById("firebasePhotos");
@@ -1379,163 +1362,104 @@ async function loadFirebaseContent(){
     const loading =
         document.getElementById("loading");
 
+    const seenPhotos = new Set();
+    const seenVideos = new Set();
 
-    try{
+    try {
 
-        const snapshot =
-            await getDocs(
-                collection(db, "decorations")
-            );
-
+        const snapshot = await getDocs(
+            collection(db, "decorations")
+        );
 
         let found = false;
 
+        snapshot.forEach(function(doc) {
 
-        snapshot.forEach(function(decorationDoc){
+            const data = doc.data();
 
-            const data =
-                decorationDoc.data();
+            const service = String(data.service || "")
+                .trim().toLowerCase();
 
+            if (service !== "birthday party decoration") {
+                return;
+            }
 
-            /* BIRTHDAY DECORATION */
+            const url = data.imageUrl || data.url;
 
-            if(
-                String(data.service || "")
-                .trim()
-                .toLowerCase()
-                ===
-                "birthday party decoration"
-                .toLowerCase()
-            ){
+            if (!url) return;
 
-                const url =
-                    data.imageUrl || data.url;
+            const type = String(data.type || "")
+                .trim().toLowerCase();
 
+            if (type === "image") {
 
-                if(!url){
-                    return;
-                }
+                if (seenPhotos.has(url)) return;
 
+                seenPhotos.add(url);
+                found = true;
 
-                /* PHOTO */
+                const img = document.createElement("img");
+                img.src = url;
+                img.alt = "Birthday Decoration";
 
-                if(data.type === "image"){
+                img.onclick = function() {
 
-                    found = true;
+                    localStorage.setItem("selectedDecoration", url);
+                    localStorage.removeItem("selectedVideo");
+                    localStorage.setItem(
+                        "selectedService",
+                        "Birthday Party Decoration"
+                    );
 
+                    window.location.href = "index.html#booking";
+                };
 
-                    const img =
-                        document.createElement("img");
+                photoContainer.appendChild(img);
+            }
 
+            if (type === "video") {
 
-                    img.src = url;
+                if (seenVideos.has(url)) return;
 
+                seenVideos.add(url);
+                found = true;
 
-                    img.alt =
-                        "Birthday Party Decoration";
+                const video = document.createElement("video");
+                video.src = url;
+                video.controls = true;
 
+                video.onclick = function() {
 
-                    img.onclick = function(){
+                    localStorage.setItem("selectedVideo", url);
+                    localStorage.removeItem("selectedDecoration");
+                    localStorage.setItem(
+                        "selectedService",
+                        "Birthday Party Decoration"
+                    );
 
-                        localStorage.setItem(
-                            "selectedDecoration",
-                            url
-                        );
+                    window.location.href = "index.html#booking";
+                };
 
-                        localStorage.removeItem(
-                            "selectedVideo"
-                        );
-
-                        localStorage.setItem(
-                            "selectedService",
-                            "Birthday Party Decoration"
-                        );
-
-                        window.location.href =
-                            "index.html#booking";
-
-                    };
-
-
-                    photoContainer.appendChild(img);
-
-                }
-
-
-                /* VIDEO */
-
-                if(data.type === "video"){
-
-                    found = true;
-
-
-                    const video =
-                        document.createElement("video");
-
-
-                    video.src = url;
-
-                    video.controls = true;
-
-
-                    video.onclick = function(){
-
-                        localStorage.setItem(
-                            "selectedVideo",
-                            url
-                        );
-
-                        localStorage.removeItem(
-                            "selectedDecoration"
-                        );
-
-                        localStorage.setItem(
-                            "selectedService",
-                            "Birthday Party Decoration"
-                        );
-
-                        window.location.href =
-                            "index.html#booking";
-
-                    };
-
-
-                    videoContainer.appendChild(video);
-
-                }
-
+                videoContainer.appendChild(video);
             }
 
         });
 
-
         loading.style.display = "none";
 
-
-        if(!found){
-
-            loading.innerText =
-                "No new photos or videos.";
-
+        if (!found) {
+            loading.innerText = "No new photos or videos.";
+            loading.style.display = "block";
         }
 
-    }
+    } catch(error) {
 
-    catch(error){
-
-        console.error(
-            "Firebase Error:",
-            error
-        );
-
-
-        loading.innerText =
-            "Unable to load new photos.";
+        console.error("Firebase Error:", error);
+        loading.innerText = "Unable to load new photos.";
 
     }
 
 }
-
 
 loadFirebaseContent();
 
